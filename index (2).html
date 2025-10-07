@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>شحن هايا شات</title>
+  <style>
+    body {
+      font-family: Tahoma, Arial, sans-serif;
+      background: #f5f7fa;
+      text-align: center;
+      padding: 20px;
+      direction: rtl;
+    }
+    .container {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      padding: 25px;
+      max-width: 400px;
+      margin: auto;
+    }
+    h2 {
+      color: #2c3e50;
+    }
+    input, select, button {
+      padding: 10px;
+      margin: 10px 0;
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 16px;
+    }
+    button {
+      background: #27ae60;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #219150;
+    }
+    .footer {
+      margin-top: 20px;
+      font-weight: bold;
+      color: #8e44ad;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>💎 شحن هايا شات 💎</h2>
+
+    <label>أدخل الـ ID الخاص بك:</label>
+    <input type="text" id="userId" placeholder="اكتب الـ ID هنا">
+
+    <label>اختر عدد الكونزات:</label>
+    <select id="coins" onchange="toggleCustomInput(this.value)">
+      <option value="5000">5,000</option>
+      <option value="10000">10,000</option>
+      <option value="50000">50,000</option>
+      <option value="100000">100,000</option>
+      <option value="500000">500,000</option>
+      <option value="1000000">1,000,000</option>
+      <option value="2000000">2,000,000</option>
+      <option value="3000000">3,000,000</option>
+      <option value="5000000">5,000,000</option>
+      <option value="custom">عدد مخصص</option>
+    </select>
+
+    <input type="number" id="customCoins" placeholder="اكتب عدد الكونزات" style="display:none;">
+
+    <label>اختر الدولة:</label>
+    <input type="text" id="countrySearch" placeholder="🔍 ابحث عن الدولة" onkeyup="filterCountries()">
+    <select id="country" size="6"></select>
+
+    <label>طريقة الدفع:</label>
+    <select id="payment">
+      <option value="Zain Cash">زين كاش</option>
+      <option value="Asia Hawala">آسيا حوالة</option>
+      <option value="Bank">تحويل بنكي</option>
+    </select>
+
+    <button onclick="sendToTelegram()">🚀 إرسال الطلب عبر التلكرام</button>
+
+    <div class="footer">
+      🔰 وكيل شحن معتمد إلى كافة الدول 🔰
+    </div>
+  </div>
+
+  <script>
+    const countries = [
+      "🇮🇶 العراق","🇸🇦 السعودية","🇪🇬 مصر","🇸🇾 سوريا","🇦🇪 الإمارات","🇰🇼 الكويت","🇶🇦 قطر","🇧🇭 البحرين",
+      "🇱🇧 لبنان","🇯🇴 الأردن","🇾🇪 اليمن","🇩🇿 الجزائر","🇲🇦 المغرب","🇹🇳 تونس","🇱🇾 ليبيا","🇸🇩 السودان",
+      "🇨🇩 الكونغو","🇸🇴 الصومال","🇺🇸 الولايات المتحدة","🇫🇷 فرنسا","🇬🇧 بريطانيا","🇩🇪 ألمانيا",
+      "🇮🇹 إيطاليا","🇪🇸 إسبانيا","🇨🇦 كندا","🇯🇵 اليابان","🇨🇳 الصين","🇮🇳 الهند","🇷🇺 روسيا",
+      "🇹🇷 تركيا","🇧🇷 البرازيل","🇦🇷 الأرجنتين","🇿🇦 جنوب أفريقيا","🇮🇩 إندونيسيا","🇲🇾 ماليزيا",
+      "🇹🇭 تايلاند","🇰🇷 كوريا الجنوبية","🇸🇬 سنغافورة","🇦🇺 أستراليا","🇳🇿 نيوزيلندا","🇳🇱 هولندا",
+      "🇸🇪 السويد","🇳🇴 النرويج","🇫🇮 فنلندا","🇨🇭 سويسرا","🇩🇰 الدنمارك","🇧🇪 بلجيكا","🇦🇹 النمسا",
+      "🇵🇱 بولندا","🇨🇿 التشيك","🇭🇺 المجر","🇬🇷 اليونان","🇷🇴 رومانيا","🇧🇬 بلغاريا","🇺🇦 أوكرانيا",
+      "🇵🇹 البرتغال","🇮🇪 أيرلندا","🇮🇸 أيسلندا","🇵🇭 الفلبين","🇻🇳 فيتنام","🇭🇰 هونغ كونغ",
+      "🇲🇽 المكسيك","🇨🇱 تشيلي","🇨🇴 كولومبيا","🇵🇪 بيرو","🇸🇳 السنغال","🇳🇬 نيجيريا","🇪🇹 إثيوبيا",
+      "🇰🇪 كينيا","🇹🇿 تنزانيا","🇦🇴 أنغولا","🇲🇿 موزمبيق","🇬🇭 غانا","🇨🇲 الكاميرون","🇲🇩 مولدوفا",
+      "🇸🇮 سلوفينيا","🇸🇰 سلوفاكيا","🇷🇸 صربيا","🇧🇾 بيلاروسيا","🇧🇩 بنغلاديش","🇵🇰 باكستان",
+      "🇦🇫 أفغانستان","🇮🇷 إيران","🇮🇱 إسرائيل","🇵🇸 فلسطين","🇳🇵 نيبال","🇧🇹 بوتان","🇱🇰 سريلانكا",
+      "🇲🇻 المالديف","🇰🇭 كمبوديا","🇱🇦 لاوس","🇲🇲 ميانمار","🇧🇳 بروناي","🇹🇼 تايوان","🇰🇵 كوريا الشمالية",
+      "🇰🇿 كازاخستان","🇺🇿 أوزبكستان","🇹🇲 تركمانستان","🇰🇬 قيرغيزستان","🇹🇯 طاجيكستان","🇦🇿 أذربيجان",
+      "🇬🇪 جورجيا","🇦🇲 أرمينيا","🇲🇳 منغوليا","🇸🇲 سان مارينو","🇻🇦 الفاتيكان","🇲🇨 موناكو",
+      "🇱🇮 ليختنشتاين","🇱🇺 لوكسمبورغ","🇲🇹 مالطا","🇨🇾 قبرص","🇸🇨 سيشل","🇰🇲 جزر القمر",
+      "🇲🇺 موريشيوس","🇲🇬 مدغشقر","🌍 دولة أخرى"
+    ];
+
+    const countrySelect = document.getElementById("country");
+
+    function populateCountries() {
+      countrySelect.innerHTML = "";
+      countries.forEach(c => {
+        const opt = document.createElement("option");
+        opt.value = c;
+        opt.textContent = c;
+        countrySelect.appendChild(opt);
+      });
+    }
+    populateCountries();
+
+    function filterCountries() {
+      const query = document.getElementById("countrySearch").value.trim().toLowerCase();
+      countrySelect.innerHTML = "";
+      countries.filter(c => c.toLowerCase().includes(query))
+               .forEach(c => {
+                 const opt = document.createElement("option");
+                 opt.value = c;
+                 opt.textContent = c;
+                 countrySelect.appendChild(opt);
+               });
+    }
+
+    function toggleCustomInput(value) {
+      let customInput = document.getElementById("customCoins");
+      customInput.style.display = value === "custom" ? "block" : "none";
+    }
+
+    function sendToTelegram() {
+      let userId = document.getElementById("userId").value.trim();
+      let coins = document.getElementById("coins").value;
+      if (coins === "custom") coins = document.getElementById("customCoins").value.trim();
+      let country = document.getElementById("country").value.trim();
+      let payment = document.getElementById("payment").value;
+
+      if (!userId || !coins || !country) {
+        alert("⚠️ الرجاء إدخال الـ ID وعدد الكونزات واختيار الدولة");
+        return;
+      }
+
+      let message = `طلب شحن هايا شات%0A🆔 ID: ${userId}%0A💎 الكمية: ${coins} كونز%0A🌍 الدولة: ${country}%0A💰 طريقة الدفع: ${payment}`;
+      let telegramUser = "HaSsSaN123";
+      let url = `https://t.me/${telegramUser}?text=${message}`;
+      window.open(url, "_blank");
+    }
+  </script>
+</body>
+</html>
